@@ -1,6 +1,6 @@
 # Chương 7 – Template & Macro (Đọc thêm)
 
-## 📌 Tóm tắt nhanh
+## Tóm tắt nhanh
 - C không có template như C++, nhưng có thể dùng **macro** để viết hàm tổng quát.  
 - Macro giúp **tái sử dụng code** và tránh lặp lại logic giống nhau cho nhiều kiểu dữ liệu.  
 - Đây là bước đệm để sinh viên tiếp cận tư duy lập trình **generic**.

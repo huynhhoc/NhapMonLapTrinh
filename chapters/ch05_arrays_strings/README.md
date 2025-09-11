@@ -15,11 +15,12 @@
 
 ## 💡 Tư duy lập trình
 - Mảng giúp lưu **nhiều giá trị cùng kiểu** trên **vùng nhớ liên tiếp** → duyệt tuần tự cực nhanh (locality).
-- Mẫu tư duy thường gặp:
+- Các mẫu tư duy thường gặp với mảng & chuỗi:
   - **Duyệt & tích lũy**: tổng, đếm, min/max, kiểm tra điều kiện.
   - **Hai con trỏ (two-pointers)**: tìm cặp thoả điều kiện trên mảng đã sắp xếp (xem `adv01_two_sum_sorted.c`).
   - **Tiền tố (prefix sums)**: tính nhanh tổng đoạn (giới thiệu nhẹ để kích thích tò mò).
 - Với chuỗi: hãy coi đó là **mảng `char` kết thúc bằng `\0`**; mọi thao tác đều dựa trên quy ước này.
+- Với con trỏ: hãy hiểu rằng chúng chính là “cánh cửa” để làm việc trực tiếp với vùng nhớ.
 
 ---
 
@@ -52,7 +53,6 @@ void stats(const int *a, size_t n, long long *sum, double *avg, int *mn, int *mx
 #include <ctype.h>
 
 void normalize(char *s){
-    // Loại khoảng trắng đầu/cuối, gom nhiều khoảng trắng thành 1, chuyển thường
     int w=0, inSpace=1;
     for (int r=0; s[r]; r++){
         char c = s[r];
@@ -74,7 +74,7 @@ void normalize(char *s){
 
 int cmpInt(const void *a, const void *b){
     int x = *(const int*)a, y = *(const int*)b;
-    return (x>y) - (x<y); // trả về 1,0,-1
+    return (x>y) - (x<y);
 }
 // qsort(a, n, sizeof(int), cmpInt);
 ```
@@ -97,7 +97,7 @@ int twoSumSorted(const int *a, int n, int S){
 ## 🤖 Mảng & Machine Learning: tính loss (sai số) từ dữ liệu
 Trong ML, **loss** đo mô hình dự đoán **sai lệch** so với giá trị thật. Với dữ liệu 1D, hãy coi `y_true[]` và `y_pred[]` là hai **mảng số thực**:
 
-### Mean Squared Error (MSE) – sai số bình phương trung bình
+### Mean Squared Error (MSE)
 \[
 \text{MSE} = \frac{1}{n}\sum_{i=1}^n (y_i - \hat{y}_i)^2
 \]
@@ -116,8 +116,10 @@ double mse(const double *y, const double *yhat, size_t n){
 }
 ```
 
-### Mean Absolute Error (MAE) – sai số tuyệt đối trung bình
+### Mean Absolute Error (MAE)
 ```c
+#include <math.h>
+
 double mae(const double *y, const double *yhat, size_t n){
     if (!n) return 0.0;
     double s=0;
@@ -133,26 +135,27 @@ double mae(const double *y, const double *yhat, size_t n){
 ```c
 #include <stdio.h>
 int main(){
-    double y_true[] = {3.0,  -1.0,  2.0,  7.0,  0.0};
-    double y_pred[] = {2.5,  -0.5,  2.1,  6.0,  0.4};
+    double y_true[] = {3.0, -1.0, 2.0, 7.0, 0.0};
+    double y_pred[] = {2.5, -0.5, 2.1, 6.0, 0.4};
     size_t n = sizeof(y_true)/sizeof(y_true[0]);
     printf("MSE = %.4f\n", mse(y_true, y_pred, n));
     printf("MAE = %.4f\n", mae(y_true, y_pred, n));
     return 0;
 }
 ```
-> Gợi ý: khi `MSE` hoặc `MAE` đủ nhỏ (dưới ngưỡng), có thể **dừng vòng lặp huấn luyện** (liên hệ Chương 3).  
-> Nâng cao: thử thêm **MAPE** (Mean Absolute Percentage Error) và so sánh độ nhạy.
+
+> Khi `MSE` hoặc `MAE` đủ nhỏ (dưới ngưỡng), có thể **dừng vòng lặp huấn luyện** (liên hệ Chương 3).  
+> Nâng cao: thử thêm **MAPE** và so sánh độ nhạy.
 
 ---
 
 ## 🧠 Bộ nhớ & con trỏ: Stack vs Heap
-- **Biến thường (local variable)**: được cấp phát trên **stack** (ngăn xếp). Khi hàm kết thúc, vùng nhớ này tự động thu hồi bởi hệ thống.  
-- **Biến toàn cục / static**: nằm ở vùng **data** (bộ nhớ tĩnh), tồn tại suốt vòng đời chương trình.  
-- **Con trỏ với malloc/calloc/realloc**: vùng nhớ được cấp phát ở **heap**. Bộ nhớ này **không tự giải phóng** khi hàm kết thúc.  
+- **Biến thường (local)**: cấp phát trên **stack**. Khi hàm kết thúc → tự động thu hồi.  
+- **Biến toàn cục/static**: cấp phát trong **data segment**, tồn tại suốt vòng đời chương trình.  
+- **Cấp phát động (`malloc/calloc/realloc`)**: vùng nhớ trên **heap**, cần `free()` thủ công.  
 - **Ai thu hồi?**  
-  - Với biến thường: **trình biên dịch + runtime** tự động quản lý.  
-  - Với con trỏ (heap): **lập trình viên** phải gọi `free(ptr)`. Nếu không → rò rỉ bộ nhớ (memory leak).  
+  - Stack/data: runtime tự thu hồi.  
+  - Heap: lập trình viên phải thu hồi.
 
 ### Ví dụ minh họa
 ```c
@@ -160,33 +163,56 @@ int main(){
 #include <stdlib.h>
 
 int main(){
-    int x = 10;            // stack
+    int x = 10;                     // stack
     int *p = malloc(5 * sizeof(int)); // heap
     for(int i=0;i<5;i++) p[i]=i*i;
     printf("x=%d, p[2]=%d\n", x, p[2]);
-    free(p); // cần giải phóng
+    free(p); // giải phóng
     return 0;
 }
 ```
+> Nếu quên `free(p)` → rò rỉ bộ nhớ.
 
-> Nếu bỏ `free(p);` → bộ nhớ heap không được trả lại, dẫn đến **memory leak**.
+### Sơ đồ trực quan bộ nhớ
+```
++-------------------+
+|   Code segment    |  (mã lệnh biên dịch, nạp từ ổ cứng vào RAM)
++-------------------+
+|   Data segment    |  (biến toàn cục, static → RAM)
++-------------------+
+|       Heap        |  (malloc/calloc → RAM, quản lý bởi lập trình viên)
+|       ...         |
+v       ...         v
++-------------------+
+|       Stack       |  (biến cục bộ, tham số hàm → RAM)
+|       ...         |
+^       ...         ^
++-------------------+
+```
+
+### RAM, ROM và ổ cứng – dễ nhầm lẫn
+- Tất cả **Code, Data, Heap, Stack** trong sơ đồ đều nằm ở **RAM** khi chương trình chạy.  
+- **Ổ cứng (HDD/SSD)**: chỉ là nơi lưu trữ chương trình. Khi chạy, hệ điều hành nạp nó vào RAM.  
+- **ROM**: bộ nhớ chỉ đọc, chứa firmware/BIOS. Không dùng để lưu biến chương trình.  
+
+👉 Kết luận: Khi chương trình chạy, toàn bộ dữ liệu và lệnh của nó đều nằm trong **RAM**. Heap/Stack chỉ là **cách chia RAM** thành các vùng chức năng.
 
 ---
 
 ## ❓ Gợi mở & Câu hỏi tư duy
 - Khi dữ liệu rất lớn (hàng triệu phần tử), bạn sẽ tối ưu tính tổng/mean như thế nào để tránh tràn số và giảm thời gian chạy?
 - Vì sao `two-pointers` chỉ áp dụng hiệu quả khi mảng **đã sắp xếp**?
-- Bài toán văn bản: trước khi đếm từ khoá phổ biến, nên **chuẩn hoá** chuỗi như thế nào (lowercase, bỏ dấu, bỏ ký tự đặc biệt)?
 - Khi nào cần dùng **malloc/free** thay vì mảng tĩnh? Nếu quên `free` sẽ hậu quả thế nào?
+- Trong xử lý văn bản, trước khi đếm từ khoá phổ biến, nên chuẩn hoá chuỗi thế nào (lowercase, bỏ dấu, ký tự đặc biệt)?
 
 ---
 
 ## 📖 Đọc thêm
-- **Con trỏ & mảng**: mối quan hệ và khác biệt; vì sao `a[i]` tương đương `*(a+i)`?
-- **Chuỗi an toàn**: dùng `fgets` thay cho `gets` (đã bị loại bỏ); tránh tràn bộ đệm.
-- **Mảng 2D**: cách truyền `int a[][MAXC]` vs “mảng con trỏ”; lưu ý thứ tự duyệt để tận dụng locality.
-- **Cấp phát động** với `malloc/free`; luôn `free` khi không dùng nữa.
-- Tìm hiểu thêm về công cụ dò rỉ bộ nhớ: `valgrind`.
+- **Con trỏ & mảng**: mối quan hệ; vì sao `a[i]` tương đương `*(a+i)`?
+- **Chuỗi an toàn**: dùng `fgets` thay cho `gets`; tránh tràn bộ đệm.
+- **Mảng 2D**: cách truyền `int a[][MAXC]` vs “mảng con trỏ”.
+- **Cấp phát động**: `malloc/free`; luôn `free` khi không dùng.
+- Công cụ dò rỉ bộ nhớ: `valgrind`.
 
 ---
 

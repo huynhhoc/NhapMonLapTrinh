@@ -1,4 +1,4 @@
-# NMLT – Bộ bài tập thay thế slide (C)
+# NMLT (C)
 
 Repo tổng hợp **bài toán tự luyện** (starter) + **lời giải mẫu** cho từng chương (Ch1–Ch6).  
 Sinh viên có thể chạy **online** (Replit/Codespaces) hoặc **offline** (gcc/CMake).  
